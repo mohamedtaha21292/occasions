@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13100f">
+<meta name="description" content="مناسباتك — أعياد ميلاد وذكريات وأيام مهمة، مرتّبة بالأقرب.">
+<title>مناسباتك</title>
+<style>
+  :root {
+    --paper: #f6f2ec;
+    --card: #13100f;
+    --ink: #13100f;
+    --ink-soft: #6f665f;
+    --line: #e4ddd3;
+    --cream: #f6f2ec;
+    --cream-soft: #a99f96;
+    --teal: #1f5c52;
+    --red: #a3312b;
+    --font: -apple-system, "SF Arabic", "SF Arabic Display", "Geeza Pro", "Segoe UI", "Noto Naskh Arabic", "Noto Sans Arabic", "Dubai", "Tahoma", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--paper); }
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 26px 22px 0; }
+
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .brand { font-size: 29px; font-weight: 700; letter-spacing: -0.01em; margin: 0; line-height: 1.25; }
+  .today { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+  /* hero */
+  .hero {
+    background: var(--card); color: var(--cream);
+    border-radius: 28px; padding: 24px 22px 22px;
+    margin-top: 18px;
+    animation: rise .34s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .hero-label { font-size: 12px; color: var(--cream-soft); margin: 0 0 8px; }
+  .hero-name {
+    font-size: clamp(27px, 8.4vw, 35px); line-height: 1.24; font-weight: 700;
+    margin: 0; overflow-wrap: anywhere;
+  }
+  .hero-date { font-size: 13.5px; color: var(--cream-soft); margin: 9px 0 0; font-variant-numeric: tabular-nums; }
+  .count {
+    display: flex; align-items: baseline; gap: 9px;
+    margin-top: 18px; padding-top: 16px; border-top: 1px solid #2a2422;
+  }
+  .count-num {
+    font-size: clamp(56px, 17vw, 76px); line-height: .84; font-weight: 700;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.035em;
+  }
+  .count-unit { font-size: 16px; color: var(--cream-soft); }
+  .count-word { font-size: clamp(38px, 12vw, 50px); font-weight: 700; line-height: 1; }
+  .hero-empty .hero-name { font-size: 24px; }
+  .hero-empty .hero-note { font-size: 14.5px; color: var(--cream-soft); margin: 10px 0 0; line-height: 1.7; }
+
+  /* list */
+  .section { margin-top: 26px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--ink-soft); margin: 0; }
+  .edit-btn {
+    background: none; border: 0; padding: 8px 0; font: inherit; font-size: 13.5px;
+    color: var(--teal); font-weight: 600; cursor: pointer;
+  }
+  .month-name {
+    font-size: 12.5px; color: var(--ink-soft); font-weight: 600;
+    padding: 20px 0 7px;
+  }
+  .row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 0; border-bottom: 1px solid var(--line);
+    animation: rise .3s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .row.leaving { opacity: 0; transform: translateY(-6px); transition: opacity .16s ease, transform .16s ease; }
+  .day {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 15px;
+    background: #fff; border: 1px solid #eae3d9;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .row-main { flex: 1 1 auto; min-width: 0; }
+  .row-name { font-size: 16.5px; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+  .row-meta { font-size: 12.5px; color: var(--ink-soft); margin: 2px 0 0; }
+  .row-when { flex: 0 0 auto; font-size: 12.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row-when.soon { color: var(--teal); font-weight: 600; }
+  .row-when.today { color: var(--red); font-weight: 700; }
+  .del {
+    display: none; background: none; border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px; font: inherit; font-size: 13px; color: var(--red); cursor: pointer;
+  }
+  body.editing .del { display: inline-block; }
+  .empty-list { color: var(--ink-soft); font-size: 14.5px; margin: 18px 0 0; }
+
+  .foot { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 12.5px; line-height: 1.75; }
+  .notice { margin: 12px 0 0; color: var(--red); font-size: 12.5px; }
+
+  /* add button */
+  .fab {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    padding: 14px 22px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--paper) 60%, rgba(246,242,236,0));
+    pointer-events: none;
+  }
+  .fab button {
+    pointer-events: auto;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; max-width: 476px; margin: 0 auto; height: 58px;
+    border: 0; border-radius: 19px; background: var(--card); color: var(--cream);
+    font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+    transition: transform .12s ease;
+  }
+  .fab button:active { transform: scale(.985); }
+  .fab svg { width: 17px; height: 17px; }
+
+  /* sheet */
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(19,16,15,.45); z-index: 8;
+    opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .2s;
+  }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 9;
+    background: var(--paper); border-radius: 26px 26px 0 0;
+    padding: 20px 22px calc(22px + env(safe-area-inset-bottom));
+    max-width: 520px; margin: 0 auto;
+    transform: translateY(103%);
+    transition: transform .26s cubic-bezier(.2,.8,.25,1);
+  }
+  .sheet h2 { font-size: 20px; margin: 0 0 16px; font-weight: 700; }
+  .field { display: block; margin-bottom: 14px; }
+  .field span { display: block; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 6px; }
+  .field input {
+    width: 100%; height: 54px; padding: 0 15px; border: 1px solid var(--line);
+    border-radius: 15px; background: #fff; font: inherit; font-size: 17px; color: var(--ink);
+  }
+  .field input[type="date"] { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+  .field input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+  .err { color: var(--red); font-size: 13px; margin: 0 0 10px; min-height: 18px; }
+  .sheet-actions { display: flex; gap: 12px; margin-top: 6px; }
+  .sheet-actions button { flex: 1; height: 54px; border-radius: 16px; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+  .primary { background: var(--card); color: var(--cream); border: 0; }
+  .ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .open .backdrop { opacity: 1; visibility: visible; }
+  .open .sheet { transform: translateY(0); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero, .row { animation: none; }
+    .sheet, .backdrop, .del, .row.leaving { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand">مناسباتك</h1>
+    <div class="today" id="today"></div>
+  </header>
+
+  <section id="hero" class="hero" aria-live="polite"></section>
+
+  <section class="section" id="section">
+    <div class="section-head">
+      <h2 class="section-title" id="sectionTitle">بالشهور</h2>
+      <button class="edit-btn" id="editBtn" type="button" hidden>تحرير</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <footer class="foot">
+    بتتحفظ على جهازك انت بس. الصفحة مش بتبعت إشعارات — افتحها تشوف الباقي كام يوم.
+    <p class="notice" id="notice" hidden></p>
+  </footer>
+</div>
+
+<div class="fab">
+  <button type="button" id="addBtn">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+    ضيف مناسبة
+  </button>
+</div>
+
+<div id="sheetWrap">
+  <div class="backdrop" id="backdrop"></div>
+  <form class="sheet" id="form" novalidate>
+    <h2>مناسبة جديدة</h2>
+    <label class="field"><span>الاسم</span>
+      <input id="name" type="text" autocomplete="off" placeholder="ماما، أحمد، يوم جوازنا">
+    </label>
+    <label class="field"><span>التاريخ</span>
+      <input id="date" type="date">
+    </label>
+    <p class="err" id="err"></p>
+    <div class="sheet-actions">
+      <button type="button" class="ghost" id="cancel">إلغاء</button>
+      <button type="submit" class="primary">حفظ</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var KEY = 'occasions.v2';
+  var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var canStore = true;
+  var items = [];
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      items = Array.isArray(parsed) ? parsed.filter(function (o) { return o && o.name && o.month && o.day; }) : [];
+    } catch (e) { items = []; canStore = false; }
+    if (!canStore) showNotice('مش قادر يحفظ على الجهاز دلوقتي، واللي بتضيفه هيتشال أول ما تقفل الصفحة.');
+  }
+  function save() {
+    if (!canStore) return;
+    try { localStorage.setItem(KEY, JSON.stringify(items)); }
+    catch (e) { canStore = false; showNotice('مش قادر يحفظ على الجهاز دلوقتي، واللي بتضيفه هيتشال أول ما تقفل الصفحة.'); }
+  }
+  function showNotice(text) {
+    var n = document.getElementById('notice');
+    n.textContent = text; n.hidden = false;
+  }
+
+  function midnight() {
+    var d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function nextDate(o) {
+    var t = midnight();
+    var d = new Date(t.getFullYear(), o.month - 1, o.day);
+    if (d.getTime() < t.getTime()) d = new Date(t.getFullYear() + 1, o.month - 1, o.day);
+    return d;
+  }
+  function daysTo(o) {
+    return Math.round((nextDate(o).getTime() - midnight().getTime()) / 86400000);
+  }
+  function when(days) {
+    if (days === 0) return 'النهاردة';
+    if (days === 1) return 'بكرة';
+    if (days === 2) return 'بعد يومين';
+    if (days <= 10) return 'باقي ' + days + ' أيام';
+    return 'باقي ' + days + ' يوم';
+  }
+  function countLabel(n) {
+    if (n === 0) return 'لسه مفيش مناسبات';
+    if (n === 1) return 'مناسبة واحدة';
+    if (n === 2) return 'مناسبتين';
+    if (n <= 10) return n + ' مناسبات';
+    return n + ' مناسبة';
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function renderHero(sorted) {
+    var hero = document.getElementById('hero');
+    if (!sorted.length) {
+      hero.className = 'hero hero-empty';
+      hero.innerHTML = '<p class="hero-label">ابدأ</p><h2 class="hero-name">ضيف أول مناسبة</h2>' +
+        '<p class="hero-note">عيد ميلاد، ذكرى، أو يوم مهم — وهتلاقيه هنا مرتّب بالأقرب ومكتوب الباقي عليه كام يوم.</p>';
+      return;
+    }
+    var o = sorted[0];
+    var count;
+    if (o.days === 0) count = '<div class="count"><div class="count-word">النهاردة</div></div>';
+    else if (o.days === 1) count = '<div class="count"><div class="count-num">1</div><div class="count-unit">بكرة</div></div>';
+    else count = '<div class="count"><div class="count-num">' + o.days + '</div><div class="count-unit">' +
+      (o.days <= 10 ? 'أيام' : 'يوم') + '</div></div>';
+    hero.className = 'hero';
+    hero.innerHTML = '<p class="hero-label">الأقرب</p>' +
+      '<h2 class="hero-name">' + esc(o.name) + '</h2>' +
+      '<p class="hero-date">' + DAYS[nextDate(o).getDay()] + ' ' + nextDate(o).getDate() + ' ' + MONTHS[o.month - 1] + '</p>' +
+      count;
+  }
+
+  function renderList(sorted) {
+    var list = document.getElementById('list');
+    var title = document.getElementById('sectionTitle');
+    var editBtn = document.getElementById('editBtn');
+    title.textContent = countLabel(sorted.length);
+    document.getElementById('section').hidden = !sorted.length;
+    if (!sorted.length) {
+      list.innerHTML = '';
+      editBtn.hidden = true;
+      document.body.classList.remove('editing');
+      editBtn.textContent = 'تحرير';
+      return;
+    }
+    editBtn.hidden = false;
+    var groups = {}, order = [];
+    sorted.forEach(function (o) {
+      if (!groups[o.month]) { groups[o.month] = []; order.push(o.month); }
+      groups[o.month].push(o);
+    });
+    var html = '';
+    order.forEach(function (m) {
+      html += '<div class="month-name">' + MONTHS[m - 1] + '</div>';
+      groups[m].forEach(function (o, i) {
+        var cls = o.days === 0 ? 'row-when today' : (o.days <= 7 ? 'row-when soon' : 'row-when');
+        var nd = nextDate(o);
+        html += '<div class="row" style="animation-delay:' + Math.min(i * 24, 140) + 'ms">' +
+          '<div class="day">' + o.day + '</div>' +
+          '<div class="row-main"><p class="row-name">' + esc(o.name) + '</p>' +
+          '<p class="row-meta">' + DAYS[nd.getDay()] + '</p></div>' +
+          '<span class="' + cls + '">' + when(o.days) + '</span>' +
+          '<button class="del" type="button" data-id="' + esc(o.id) + '">حذف</button></div>';
+      });
+    });
+    list.innerHTML = html;
+  }
+
+  function render() {
+    var t = midnight();
+    document.getElementById('today').textContent = DAYS[t.getDay()] + ' ' + t.getDate() + ' ' + MONTHS[t.getMonth()];
+    var sorted = items.map(function (o) {
+      return { id: o.id, name: o.name, month: o.month, day: o.day, days: daysTo(o) };
+    }).sort(function (a, b) { return a.days - b.days || a.name.localeCompare(b.name, 'ar'); });
+    renderHero(sorted);
+    renderList(sorted);
+  }
+
+  var wrap = document.getElementById('sheetWrap');
+  var form = document.getElementById('form');
+  var nameInput = document.getElementById('name');
+  var dateInput = document.getElementById('date');
+  var err = document.getElementById('err');
+
+  function openSheet() {
+    err.textContent = '';
+    nameInput.value = '';
+    dateInput.value = '';
+    wrap.classList.add('open');
+    document.body.classList.add('open');
+    setTimeout(function () { nameInput.focus(); }, 80);
+  }
+  function closeSheet() {
+    wrap.classList.remove('open');
+    document.body.classList.remove('open');
+  }
+
+  document.getElementById('addBtn').addEventListener('click', openSheet);
+  document.getElementById('cancel').addEventListener('click', closeSheet);
+  document.getElementById('backdrop').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = nameInput.value.trim();
+    if (!name) { err.textContent = 'اكتب الاسم الأول.'; nameInput.focus(); return; }
+    var parts = (dateInput.value || '').split('-').map(Number);
+    var month = parts[1], day = parts[2];
+    if (!month || !day) { err.textContent = 'اختار التاريخ.'; dateInput.focus(); return; }
+    items.push({ id: 'o' + Date.now().toString(36), name: name, month: month, day: day });
+    save();
+    closeSheet();
+    render();
+  });
+
+  document.getElementById('editBtn').addEventListener('click', function () {
+    document.body.classList.toggle('editing');
+    this.textContent = document.body.classList.contains('editing') ? 'تم' : 'تحرير';
+  });
+
+  document.getElementById('list').addEventListener('click', function (e) {
+    var btn = e.target.closest('.del');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var row = btn.closest('.row');
+    if (row) row.classList.add('leaving');
+    setTimeout(function () {
+      items = items.filter(function (o) { return o.id !== id; });
+      save();
+      render();
+      if (!items.length) {
+        document.body.classList.remove('editing');
+        document.getElementById('editBtn').textContent = 'تحرير';
+      }
+    }, 160);
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
